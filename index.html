@@ -1,0 +1,639 @@
+<title>Выборы в Российской Федерации</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --paper: #e9eae2;
+    --paper-raised: #f2f3ec;
+    --ink: #1b2233;
+    --ink-soft: #454d61;
+    --accent: #a32638;
+    --accent-soft: #a3263822;
+    --gold: #8b6f3d;
+    --line: #c7c5b6;
+    --shadow: rgba(27, 34, 51, 0.12);
+  }
+  :root[data-theme="dark"] {
+    --paper: #12141c;
+    --paper-raised: #191c27;
+    --ink: #e7e4d8;
+    --ink-soft: #b4b0a0;
+    --accent: #c4495a;
+    --accent-soft: #c4495a2e;
+    --gold: #c7a257;
+    --line: #34364a;
+    --shadow: rgba(0, 0, 0, 0.4);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #12141c;
+      --paper-raised: #191c27;
+      --ink: #e7e4d8;
+      --ink-soft: #b4b0a0;
+      --accent: #c4495a;
+      --accent-soft: #c4495a2e;
+      --gold: #c7a257;
+      --line: #34364a;
+      --shadow: rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 12% 8%, var(--accent-soft) 0%, transparent 40%),
+      repeating-radial-gradient(circle at 50% 50%, transparent 0, transparent 26px, color-mix(in srgb, var(--ink) 4%, transparent) 27px, transparent 28px);
+    background-size: cover, 120px 120px;
+  }
+
+  .deck {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .progress {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--line);
+    z-index: 30;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.35s ease;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 6vh 6vw;
+  }
+  .slide.active {
+    display: flex;
+    animation: rise 0.5s cubic-bezier(.2,.8,.2,1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide.active { animation: none; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    position: relative;
+    width: min(980px, 100%);
+    max-height: 84vh;
+    overflow-y: auto;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    box-shadow: 0 24px 60px var(--shadow);
+    padding: 4.2rem 4.6rem 3rem;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 1px solid var(--line);
+    pointer-events: none;
+    opacity: 0.55;
+  }
+
+  .eyebrow {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.1rem;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--gold);
+    display: inline-block;
+  }
+
+  h1, h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    text-wrap: balance;
+    margin: 0 0 0.4rem;
+    color: var(--ink);
+  }
+  .slide h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); }
+  .title-slide h1 { font-size: clamp(2.4rem, 5.5vw, 4rem); line-height: 1.05; }
+  .subtitle {
+    font-size: 1.1rem;
+    color: var(--ink-soft);
+    max-width: 42ch;
+    margin-top: 0.8rem;
+  }
+
+  .lede {
+    color: var(--ink-soft);
+    font-size: 1.02rem;
+    max-width: 68ch;
+    margin: 0.6rem 0 1.6rem;
+  }
+
+  ul.list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  ul.list li {
+    padding-left: 1.3rem;
+    position: relative;
+    line-height: 1.5;
+    font-size: 1.02rem;
+  }
+  ul.list li::before {
+    content: "—";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+  ul.list b { color: var(--ink); font-weight: 600; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem 1.6rem;
+    margin-top: 0.5rem;
+  }
+  .grid .item {
+    border-left: 2px solid var(--gold);
+    padding: 0.2rem 0 0.2rem 0.9rem;
+  }
+  .grid .item .k {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.78rem;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+  }
+  .grid .item .v { font-size: 1rem; margin-top: 0.15rem; }
+
+  .hierarchy {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 1rem;
+  }
+  .hierarchy .node {
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper) 60%, transparent);
+    padding: 0.7rem 1.1rem;
+    font-size: 0.98rem;
+    position: relative;
+  }
+  .hierarchy .node b { color: var(--accent); }
+  .hierarchy .connector {
+    width: 1px;
+    height: 18px;
+    background: var(--line);
+    margin-left: 1.4rem;
+  }
+  .hierarchy .node:nth-child(1) { margin-left: 0; }
+  .hierarchy .node:nth-child(3) { margin-left: 1.4rem; }
+  .hierarchy .node:nth-child(5) { margin-left: 2.8rem; }
+  .hierarchy .node:nth-child(7) { margin-left: 4.2rem; }
+
+  .facts-row {
+    display: flex;
+    gap: 1.4rem;
+    flex-wrap: wrap;
+    margin-top: 1.6rem;
+  }
+  .fact {
+    flex: 1 1 200px;
+    border: 1px solid var(--line);
+    padding: 1rem 1.1rem;
+  }
+  .fact .num {
+    font-family: ui-monospace, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.6rem;
+    color: var(--accent);
+  }
+  .fact .lbl { font-size: 0.85rem; color: var(--ink-soft); margin-top: 0.3rem; }
+
+  .timeline {
+    display: flex;
+    gap: 0;
+    margin-top: 2rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+  .tl-node {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+    position: relative;
+    padding-top: 1.6rem;
+  }
+  .tl-node::before {
+    content: "";
+    position: absolute;
+    top: 0.35rem;
+    left: 50%;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: translateX(-50%);
+  }
+  .tl-node::after {
+    content: "";
+    position: absolute;
+    top: 0.55rem;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--line);
+    z-index: -1;
+  }
+  .tl-node:first-child::after { left: 50%; width: 50%; }
+  .tl-node:last-child::after { width: 50%; }
+  .tl-year {
+    font-family: ui-monospace, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.95rem;
+    color: var(--gold);
+  }
+  .tl-name { font-size: 0.86rem; margin-top: 0.2rem; line-height: 1.3; }
+
+  .bars {
+    margin-top: 1.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 60px 1fr 56px;
+    align-items: center;
+    gap: 0.8rem;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.85rem;
+  }
+  .bar-track {
+    height: 12px;
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+  }
+  .bar-row .pct { font-variant-numeric: tabular-nums; text-align: right; }
+
+  .note {
+    margin-top: 1.6rem;
+    padding: 0.9rem 1.1rem;
+    border-left: 2px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  .footer-strip {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.9rem 1.6rem;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.04em;
+    z-index: 20;
+    pointer-events: none;
+  }
+  .footer-strip span.count { font-variant-numeric: tabular-nums; }
+
+  .nav-btn {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--paper-raised);
+    color: var(--ink);
+    font-size: 1.1rem;
+    cursor: pointer;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .nav-btn.prev { left: 1.6rem; }
+  .nav-btn.next { right: 1.6rem; }
+  .nav-btn[disabled] { opacity: 0.25; cursor: default; }
+  .nav-btn.prev:hover { color: var(--accent); }
+
+  .theme-toggle {
+    position: fixed;
+    top: 1rem; right: 1.2rem;
+    z-index: 25;
+    border: 1px solid var(--line);
+    background: var(--paper-raised);
+    color: var(--ink-soft);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    padding: 0.4rem 0.7rem;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+
+  @media (max-width: 720px) {
+    .card { padding: 3rem 1.6rem 2.2rem; max-height: 78vh; }
+    .grid { grid-template-columns: 1fr; }
+    .nav-btn { display: none; }
+    .hierarchy .node:nth-child(3) { margin-left: 0.9rem; }
+    .hierarchy .node:nth-child(5) { margin-left: 1.8rem; }
+    .hierarchy .node:nth-child(7) { margin-left: 2.7rem; }
+  }
+</style>
+
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему">Тема</button>
+
+<div class="deck" id="deck">
+
+  <section class="slide title-slide active" data-eyebrow="ИЗБИРАТЕЛЬНАЯ СИСТЕМА РОССИИ">
+    <div class="card">
+      <div class="eyebrow">Обзорная презентация</div>
+      <h1>Выборы в&nbsp;Российской Федерации</h1>
+      <p class="subtitle">Устройство избирательной системы: правовая основа, органы, процедуры голосования и ключевые электоральные циклы.</p>
+    </div>
+  </section>
+
+  <section class="slide" data-eyebrow="01 · ПРАВОВАЯ ОСНОВА">
+    <div class="card">
+      <div class="eyebrow">01 · Правовая основа</div>
+      <h2>На чём основана избирательная система</h2>
+      <ul class="list">
+        <li><b>Конституция РФ</b> (1993 год, с поправками 2020 года)</li>
+        <li><b>ФЗ №67-ФЗ</b> «Об основных гарантиях избирательных прав и права на участие в референдуме граждан РФ» (2002)</li>
+        <li><b>ФЗ</b> «О выборах Президента Российской Федерации» (2003)</li>
+        <li><b>ФЗ</b> «О выборах депутатов Государственной Думы» (2014)</li>
+        <li>Региональное и муниципальное законодательство — для выборов в субъектах и на местном уровне</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide" data-eyebrow="02 · ВИДЫ ВЫБОРОВ">
+    <div class="card">
+      <div class="eyebrow">02 · Виды выборов</div>
+      <h2>Что избирают в России</h2>
+      <div class="grid">
+        <div class="item"><div class="k">РАЗ В 6 ЛЕТ</div><div class="v">Президент Российской Федерации</div></div>
+        <div class="item"><div class="k">РАЗ В 5 ЛЕТ</div><div class="v">Государственная Дума</div></div>
+        <div class="item"><div class="k">РЕГИОН</div><div class="v">Главы субъектов РФ (губернаторы, главы республик)</div></div>
+        <div class="item"><div class="k">РЕГИОН</div><div class="v">Законодательные собрания субъектов</div></div>
+        <div class="item"><div class="k">МЕСТНЫЙ УРОВЕНЬ</div><div class="v">Советы депутатов и главы муниципалитетов</div></div>
+        <div class="item"><div class="k">ОСОБЫЙ ПОРЯДОК</div><div class="v">Референдумы — общероссийские и региональные</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-eyebrow="03 · ОРГАНЫ">
+    <div class="card">
+      <div class="eyebrow">03 · Избирательные комиссии</div>
+      <h2>Иерархия избирательных комиссий</h2>
+      <p class="lede">Организацией и проведением выборов занимается система комиссий — от центральной до участковой.</p>
+      <div class="hierarchy">
+        <div class="node"><b>ЦИК России</b> — Центральная избирательная комиссия (председатель — Элла Памфилова, с 2016 года)</div>
+        <div class="connector"></div>
+        <div class="node">Избирательные комиссии субъектов РФ</div>
+        <div class="connector"></div>
+        <div class="node">Территориальные избирательные комиссии (ТИК)</div>
+        <div class="connector"></div>
+        <div class="node">Участковые избирательные комиссии (УИК) — работают непосредственно на избирательных участках</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-eyebrow="04 · ПРЕЗИДЕНТ">
+    <div class="card">
+      <div class="eyebrow">04 · Выборы Президента РФ</div>
+      <h2>Как избирается Президент</h2>
+      <ul class="list">
+        <li>Срок полномочий — <b>6 лет</b> (с 2012 года; ранее, в 1991–2008 годах, — 4 года)</li>
+        <li>Требования к кандидату: гражданство РФ, возраст <b>от 35 лет</b>, постоянное проживание в РФ не менее 25 лет</li>
+        <li>Выдвижение — политической партией или в порядке самовыдвижения, со сбором подписей избирателей</li>
+        <li>Победа — более <b>50% голосов</b> в первом туре, иначе назначается второй тур между двумя лидерами</li>
+        <li>Поправки 2020 года обнулили счётчик президентских сроков для действующего на тот момент президента</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide" data-eyebrow="05 · ГОСДУМА">
+    <div class="card">
+      <div class="eyebrow">05 · Выборы Государственной Думы</div>
+      <h2>Смешанная избирательная система</h2>
+      <div class="facts-row">
+        <div class="fact"><div class="num">450</div><div class="lbl">депутатских мандатов</div></div>
+        <div class="fact"><div class="num">225 + 225</div><div class="lbl">партсписки / одномандатные округа</div></div>
+        <div class="fact"><div class="num">5%</div><div class="lbl">заградительный барьер</div></div>
+        <div class="fact"><div class="num">5 лет</div><div class="lbl">срok полномочий созыва</div></div>
+      </div>
+      <p class="note">С 2016 года действует смешанная система — возврат к ней произошёл после полностью пропорциональных выборов 2007 и 2011 годов.</p>
+    </div>
+  </section>
+
+  <section class="slide" data-eyebrow="06 · ГОЛОСОВАНИЕ">
+    <div class="card">
+      <div class="eyebrow">06 · Процедура голосования</div>
+      <h2>Как проходит день (дни) голосования</h2>
+      <ul class="list">
+        <li><b>Многодневное голосование</b> — с 2020 года, обычно 3 дня подряд</li>
+        <li><b>ДЭГ</b> — дистанционное электронное голосование, пилотный проект с 2019 года (Москва), постепенно расширяется на другие регионы</li>
+        <li>Открепительные удостоверения и голосование по месту нахождения — для избирателей вне своего участка</li>
+        <li>Наблюдатели — от партий, кандидатов и Общественной палаты; видеонаблюдение на части участков</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide" data-eyebrow="07 · ХРОНИКА">
+    <div class="card">
+      <div class="eyebrow">07 · Президентские выборы: хроника</div>
+      <h2>Восемь избирательных циклов</h2>
+      <div class="timeline">
+        <div class="tl-node"><div class="tl-year">1991</div><div class="tl-name">Борис Ельцин</div></div>
+        <div class="tl-node"><div class="tl-year">1996</div><div class="tl-name">Борис Ельцин (2 тура)</div></div>
+        <div class="tl-node"><div class="tl-year">2000</div><div class="tl-name">Владимир Путин</div></div>
+        <div class="tl-node"><div class="tl-year">2004</div><div class="tl-name">Владимир Путин</div></div>
+        <div class="tl-node"><div class="tl-year">2008</div><div class="tl-name">Дмитрий Медведев</div></div>
+        <div class="tl-node"><div class="tl-year">2012</div><div class="tl-name">Владимир Путин</div></div>
+        <div class="tl-node"><div class="tl-year">2018</div><div class="tl-name">Владимир Путин</div></div>
+        <div class="tl-node"><div class="tl-year">2024</div><div class="tl-name">Владимир Путин</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-eyebrow="08 · ЯВКА">
+    <div class="card">
+      <div class="eyebrow">08 · Явка избирателей</div>
+      <h2>Явка на президентских выборах (по официальным данным ЦИК)</h2>
+      <div class="bars">
+        <div class="bar-row"><span>1996</span><div class="bar-track"><div class="bar-fill" style="width:69.7%"></div></div><span class="pct">69.7%</span></div>
+        <div class="bar-row"><span>2000</span><div class="bar-track"><div class="bar-fill" style="width:68.7%"></div></div><span class="pct">68.7%</span></div>
+        <div class="bar-row"><span>2004</span><div class="bar-track"><div class="bar-fill" style="width:64.3%"></div></div><span class="pct">64.3%</span></div>
+        <div class="bar-row"><span>2008</span><div class="bar-track"><div class="bar-fill" style="width:69.8%"></div></div><span class="pct">69.8%</span></div>
+        <div class="bar-row"><span>2012</span><div class="bar-track"><div class="bar-fill" style="width:65.3%"></div></div><span class="pct">65.3%</span></div>
+        <div class="bar-row"><span>2018</span><div class="bar-track"><div class="bar-fill" style="width:67.5%"></div></div><span class="pct">67.5%</span></div>
+        <div class="bar-row"><span>2024</span><div class="bar-track"><div class="bar-fill" style="width:77.4%"></div></div><span class="pct">77.4%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-eyebrow="09 · ПАРТИИ">
+    <div class="card">
+      <div class="eyebrow">09 · Партийная система</div>
+      <h2>Партии, представленные в Госдуме (созыв 2021 года)</h2>
+      <ul class="list">
+        <li><b>«Единая Россия»</b> — крупнейшая фракция</li>
+        <li><b>КПРФ</b> — Коммунистическая партия Российской Федерации</li>
+        <li><b>ЛДПР</b> — Либерально-демократическая партия России</li>
+        <li><b>«Справедливая Россия — За правду»</b></li>
+        <li><b>«Новые люди»</b> — впервые прошла в Думу в 2021 году</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide" data-eyebrow="10 · НАБЛЮДЕНИЕ">
+    <div class="card">
+      <div class="eyebrow">10 · Наблюдение и оценки</div>
+      <h2>Внутренний и международный мониторинг</h2>
+      <ul class="list">
+        <li>БДИПЧ ОБСЕ наблюдало за российскими выборами в 1990-х и 2000-х годах; начиная с выборов 2008 года ряд миссий не состоялся из-за разногласий сторон по числу и условиям работы наблюдателей</li>
+        <li>Независимое движение <b>«Голос»</b> ведёт мониторинг нарушений на выборах; признано властями РФ «иностранным агентом»</li>
+        <li>Официальная позиция российских властей: выборы признаются легитимными и соответствующими законодательству РФ</li>
+        <li>Оппозиционные политики и часть независимых наблюдателей указывают на ограничение конкуренции, недопуск отдельных кандидатов и давление на независимые СМИ</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide" data-eyebrow="11 · ИТОГИ">
+    <div class="card">
+      <div class="eyebrow">11 · Заключение</div>
+      <h2>Итоги</h2>
+      <ul class="list">
+        <li>Многоуровневая система: от ЦИК до участковых комиссий, от президентских до муниципальных выборов</li>
+        <li>Последние годы принесли заметные изменения процедуры — 6-летний президентский срок, многодневное голосование, ДЭГ</li>
+        <li>Вопросы конкурентности и независимого наблюдения остаются предметом дискуссии внутри страны и за её пределами</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<button class="nav-btn prev" id="prevBtn" type="button" aria-label="Предыдущий слайд">←</button>
+<button class="nav-btn next" id="nextBtn" type="button" aria-label="Следующий слайд">→</button>
+<div class="footer-strip">
+  <span id="slideLabel"></span>
+  <span class="count"><span id="slideIdx">01</span> / <span id="slideTotal">12</span></span>
+</div>
+
+<script>
+  (function () {
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+    var total = slides.length;
+    var idx = 0;
+
+    var progressBar = document.getElementById('progressBar');
+    var prevBtn = document.getElementById('prevBtn');
+    var nextBtn = document.getElementById('nextBtn');
+    var slideIdxEl = document.getElementById('slideIdx');
+    var slideTotalEl = document.getElementById('slideTotal');
+    var slideLabelEl = document.getElementById('slideLabel');
+    var themeToggle = document.getElementById('themeToggle');
+
+    slideTotalEl.textContent = String(total).padStart(2, '0');
+
+    function render() {
+      slides.forEach(function (s, i) {
+        s.classList.toggle('active', i === idx);
+      });
+      progressBar.style.width = ((idx + 1) / total * 100) + '%';
+      slideIdxEl.textContent = String(idx + 1).padStart(2, '0');
+      slideLabelEl.textContent = slides[idx].getAttribute('data-eyebrow') || '';
+      prevBtn.disabled = idx === 0;
+      nextBtn.disabled = idx === total - 1;
+    }
+
+    function go(delta) {
+      var next = idx + delta;
+      if (next < 0 || next >= total) return;
+      idx = next;
+      render();
+    }
+
+    prevBtn.addEventListener('click', function () { go(-1); });
+    nextBtn.addEventListener('click', function () { go(1); });
+
+    document.addEventListener('keydown', function (e) {
+      if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].indexOf(e.key) !== -1) {
+        e.preventDefault(); go(1);
+      } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].indexOf(e.key) !== -1) {
+        e.preventDefault(); go(-1);
+      } else if (e.key === 'Home') {
+        e.preventDefault(); idx = 0; render();
+      } else if (e.key === 'End') {
+        e.preventDefault(); idx = total - 1; render();
+      }
+    });
+
+    var touchStartX = null;
+    document.addEventListener('touchstart', function (e) { touchStartX = e.touches[0].clientX; }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (touchStartX === null) return;
+      var dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+      touchStartX = null;
+    }, { passive: true });
+
+    var root = document.documentElement;
+    themeToggle.addEventListener('click', function () {
+      var current = root.getAttribute('data-theme');
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var effectiveDark = current ? current === 'dark' : prefersDark;
+      root.setAttribute('data-theme', effectiveDark ? 'light' : 'dark');
+    });
+
+    render();
+  })();
+</script>
